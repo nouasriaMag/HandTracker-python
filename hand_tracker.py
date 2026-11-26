@@ -72,11 +72,6 @@ def dist(a, b):
 
 def count_fingers(lm): #lm short for landmarks
     
-    #1)- count raised fingers from the 21 landmarks `lm`.
-    #2)- a finger is "up" when its tip is farther from the wrist than its
-    #middle joint (pip). Using distance instead of "tip.y < pip.y" means it
-    #still works if your hand is rotated or sideways.
-
     wrist = lm[0]
     up = []
 
@@ -122,11 +117,8 @@ def main():
         if not ok:
             break
 
-        #mirror the image so it behaves like a mirror (left hand on the left)
-        #mediapipe's left/right labels assume this mirrored "selfie" view
         frame = cv2.flip(frame, 1)
 
-        #OpenCV uses BGR color order, mediapipe expects RGB
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
         mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
 
@@ -179,7 +171,7 @@ def main():
                     cv2.FONT_HERSHEY_SIMPLEX, 0.8, (0, 255, 255), 2)
 
         cv2.imshow("Hand Tracker", frame)
-        if cv2.waitKey(1) & 0xFF in (ord("q"), 27):     #q or ESC (ctrl+c if running from terminal)
+        if cv2.waitKey(1) & 0xFF in (ord("q"), 27):
             break
 
    
