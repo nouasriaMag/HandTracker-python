@@ -130,14 +130,8 @@ def main():
         rgb = cv2.cvtColor(frame, cv2.COLOR_BGR2RGB)
         mp_image = mp.Image(image_format=mp.ImageFormat.SRGB, data=rgb)
 
-        #timestamp in milliseconds, strictly increasing (required in video mode).
         timestamp_ms = int((time.time() - start) * 1000)
         result = recognizer.recognize_for_video(mp_image, timestamp_ms)
-
-        #`result` holds parallel lists, one entry per detected hand:
-        #result.hand_landmarks -> 21 normalized (x, y, z) points
-        #result.handedness     -> "left"/"right" + confidence score
-        #(z = depth relative to the wrist; smaller = closer to the camera.)
 
         for lm, handed, gestures in zip(result.hand_landmarks, result.handedness, result.gestures):
                 label = handed[0].category_name
