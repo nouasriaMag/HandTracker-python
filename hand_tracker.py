@@ -15,32 +15,21 @@ MODEL_URL = (
     "https://storage.googleapis.com/mediapipe-models/"
     "gesture_recognizer/gesture_recognizer/float16/latest/gesture_recognizer.task")
 
-    # ^
-    # the pip (python package installer) contains the code only, so the trained neural network has to be downloaded separately
-    # in other words, the tasks api has to work with a neural network that needs to be downloaded.
-
 if not os.path.exists(MODEL_PATH):
     print("Downloading gesture_recognizer.task (one time)...")
     urllib.request.urlretrieve(MODEL_URL, MODEL_PATH)
     print("Done.")
 
 HAND_CONNECTIONS = [
-    (0, 1), (1, 2), (2, 3), (3, 4),          # thumb
-    (0, 5), (5, 6), (6, 7), (7, 8),          # index
-    (5, 9), (9, 10), (10, 11), (11, 12),     # middle
-    (9, 13), (13, 14), (14, 15), (15, 16),   # ring
-    (13, 17), (17, 18), (18, 19), (19, 20),  # pinky
-    (0, 17),                                 # palm base
+    (0, 1), (1, 2), (2, 3), (3, 4),
+    (0, 5), (5, 6), (6, 7), (7, 8),
+    (5, 9), (9, 10), (10, 11), (11, 12), 
+    (9, 13), (13, 14), (14, 15), (15, 16),  
+    (13, 17), (17, 18), (18, 19), (19, 20),  
+    (0, 17),                                 
 ]
 
-# ^
-#1-precise coordinates since the landmark model is trained to always output the 21 points in the same fixed order, so index 0 is 
-# always the wrist, 4 is always the thumb tip, 8 is always the index tip etc...
-
 FINGERS = {"Index" : (8, 6), "Middle": (12, 10), "Ring": (16, 14), "Pinky": (20, 18)}
-
-#^
-#python tuples with our own declarations
 
 
 FRIENDLY = {
@@ -54,23 +43,19 @@ FRIENDLY = {
     "None": "Unknown",
 }
 options = vision.GestureRecognizerOptions(
-    base_options=mp_python.BaseOptions(model_asset_path=MODEL_PATH),#video mode: mediapipe tracks hands across frames,It needs a timestamp that
-    #always increases
-    #other modes: IMAGE (single pictures) and LIVE_STREAM
-    #(async callback, more complex).
+    base_options=mp_python.BaseOptions(model_asset_path=MODEL_PATH),
     running_mode=vision.RunningMode.VIDEO,
-    num_hands=2,                          # max hands to look for
-    min_hand_detection_confidence=0.5,    # palm detector threshold
-    min_hand_presence_confidence=0.5,     # "is a hand still there?" threshold
-    min_tracking_confidence=0.5,          # below this, it re-runs detection
+    num_hands=2,
+    min_hand_detection_confidence=0.5,
+    min_hand_presence_confidence=0.5,
+    min_tracking_confidence=0.5,
 )
 recognizer = vision.GestureRecognizer.create_from_options(options)
 
 def dist(a, b):
-    #return the distance between two landmarks (in normalized units)
     return math.hypot(a.x - b.x, a.y - b.y)
 
-def count_fingers(lm): #lm short for landmarks
+def count_fingers(lm):
     
     wrist = lm[0]
     up = []
