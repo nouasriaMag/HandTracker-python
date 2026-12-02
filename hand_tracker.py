@@ -69,13 +69,12 @@ def count_fingers(lm):
     return up
 
 def is_heart(lm1, lm2):
-    size = dist(lm1[0], lm1[9])   # NEW: hand size (wrist to middle knuckle), so the check works at any distance from the camera
+    size = dist(lm1[0], lm1[9])
     thumbs_touch = dist(lm1[4], lm2[4]) < 0.5 * size
     index_touch = dist(lm1[8], lm2[8]) < 0.5 * size
     return thumbs_touch and index_touch
 
 def draw_hand(frame, lm, color):
-    #draw skeleton lines then joint dots on `frame` (modified in place).
     h, w, _ = frame.shape
 
     pts = [(int(p.x * w), int(p.y * h)) for p in lm]
@@ -83,7 +82,6 @@ def draw_hand(frame, lm, color):
     for a, b in HAND_CONNECTIONS:
         cv2.line(frame, pts[a], pts[b], color, 2)
     for i, (x, y) in enumerate(pts):
-        #(optional) the size of fingers' dots
         r = 7 if i in (4, 8, 12, 16, 20) else 4
         cv2.circle(frame, (x, y), r, (255, 255, 255), -1)
         cv2.circle(frame, (x, y), r, color, 1)
